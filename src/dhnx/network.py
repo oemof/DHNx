@@ -11,6 +11,7 @@ available from its original location:
 SPDX-License-Identifier: MIT
 """
 
+import copy
 import os
 
 import networkx as nx
@@ -115,6 +116,67 @@ class ThermalNetwork:
             f"dhnx.network.ThermalNetwork object"
             f" with these components\n{summary}"
         )
+
+    def __copy__(self):
+        r"""
+        Return a shallow copy of this ThermalNetwork.
+        """
+        cls = self.__class__
+        new_network = cls.__new__(cls)
+        for key, value in self.__dict__.items():
+            if isinstance(value, Dict):
+                copied = Dict()
+                for item_key, item_value in value.items():
+                    dict.__setitem__(copied, item_key, item_value)
+                new_network.__dict__[key] = copied
+            elif isinstance(value, dict):
+                new_network.__dict__[key] = value.copy()
+            else:
+                new_network.__dict__[key] = value
+        return new_network
+
+    def __deepcopy__(self, memo):
+        r"""
+        Return a deep copy of this ThermalNetwork.
+        """
+        cls = self.__class__
+        new_network = cls.__new__(cls)
+        memo[id(self)] = new_network
+        for key, value in self.__dict__.items():
+            new_network.__dict__[key] = copy.deepcopy(value, memo)
+        return new_network
+
+    def copy(self, deep=True):
+        r"""
+        Return a copy of this ThermalNetwork.
+
+        Parameters
+        ----------
+        deep : bool, default True
+            If ``True``, return a deep copy so that modifying component
+            DataFrames, sequences, results, timeindex, or graph on the copy
+            does not affect the original network. If ``False``, return a
+            shallow copy whose top-level container dictionaries are copied
+            while still referencing the underlying DataFrames and objects.
+
+        Returns
+        -------
+        ThermalNetwork
+            A copy of the thermal network.
+
+        Examples
+        --------
+        >>> from dhnx.network import ThermalNetwork
+        >>> tnw = ThermalNetwork()
+        >>> tnw_copy = tnw.copy()
+        >>> tnw_copy is not tnw
+        True
+        >>> tnw_copy.components.pipes is not tnw.components.pipes
+        True
+        """
+        if deep:
+            return copy.deepcopy(self)
+        return copy.copy(self)
 
     def from_csv_folder(self, dirname):
         importer = CSVNetworkImporter(self, dirname)

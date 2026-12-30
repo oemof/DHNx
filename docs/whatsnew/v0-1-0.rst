@@ -53,6 +53,8 @@ API changes
 New features
 ^^^^^^^^^^^^^^^^^^^^
 
+* Added ``ThermalNetwork.copy()`` (with ``__copy__`` and ``__deepcopy__``
+  support) to create independent deep or shallow copies of a thermal network.
 * Improved handling of optional dependencies.
 
 New components/constraints
